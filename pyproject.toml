@@ -1,0 +1,55 @@
+[project]
+name = "sales-intel"
+version = "0.1.0"
+description = "Workspace root: shared tooling for the backend and ml packages"
+requires-python = "==3.12.*"
+dependencies = ["sales-intel-backend", "sales-ml"]
+
+[dependency-groups]
+dev = [
+  "httpx>=0.28",
+  "mypy>=1.14",
+  "pre-commit>=4",
+  "pytest>=8",
+  "ruff>=0.9",
+  "boto3-stubs[s3]>=1.35",
+  "types-PyYAML",
+]
+
+[tool.uv]
+package = false
+
+[tool.uv.workspace]
+members = ["backend", "ml"]
+
+[tool.uv.sources]
+sales-intel-backend = { workspace = true }
+sales-ml = { workspace = true }
+
+[tool.ruff]
+line-length = 100
+target-version = "py312"
+
+[tool.ruff.lint]
+select = ["E", "F", "I", "UP", "B", "S", "SIM"]
+
+[tool.ruff.lint.per-file-ignores]
+"**/tests/**" = ["S101"]
+
+[tool.mypy]
+python_version = "3.12"
+strict = true
+mypy_path = ["backend", "ml"]
+explicit_package_bases = true
+plugins = ["pydantic.mypy"]
+
+[[tool.mypy.overrides]]
+module = ["celery.*"]
+ignore_missing_imports = true
+
+[tool.pytest.ini_options]
+testpaths = ["backend/tests", "ml/tests"]
+addopts = "--import-mode=importlib"
+markers = [
+  "slow: runs real models (deselect with -m 'not slow')",
+]

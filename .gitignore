@@ -1,0 +1,19 @@
+.env
+.venv/
+__pycache__/
+*.egg-info/
+.mypy_cache/
+.ruff_cache/
+.pytest_cache/
+node_modules/
+dist/
+*.tsbuildinfo
+.DS_Store
+
+# Call recordings are personal data and never belong in git
+/data/
+*.wav
+*.mp3
+*.m4a
+*.ogg
+*.flac

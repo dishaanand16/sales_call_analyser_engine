@@ -1,0 +1,45 @@
+# Sales Intel
+
+Upload a sales call and get a speaker-labelled transcript, a lead assessment and a coaching report.
+
+**Status:** day 1 of 15. The services run; there are no product features yet.
+
+## Setup
+
+Needs Docker Desktop, [uv](https://docs.astral.sh/uv/), Node 24, FFmpeg and GNU make.
+
+```sh
+make install          # .env with random secrets, Python and Node dependencies, git hooks
+make up               # build and start everything, wait until healthy
+```
+
+| Service | Address |
+|---|---|
+| App | http://localhost:5173 |
+| API docs | http://localhost:8000/docs |
+| Health | http://localhost:8000/health/ready |
+| PostgreSQL | `localhost:5442` |
+| Redis | `localhost:6389` |
+| Object storage (S3) | `localhost:9100` |
+
+Credentials are in `.env`, which is not committed. Changing `POSTGRES_PASSWORD` there does not
+change the password of an existing database volume.
+
+## Everyday commands
+
+`make test`, `make lint`, `make format`, `make logs`, `make ps`, `make down`.
+
+`make install-models` adds the speech libraries (PyTorch, faster-whisper, pyannote).
+Everyday `uv sync` removes them again, so re-run it afterwards if you need them.
+
+API and frontend source changes reload automatically. Run `make up` again after changing
+dependencies or worker code.
+
+## Layout
+
+- `backend/`: FastAPI app and Celery worker
+- `ml/`: analysis pipeline, independent of the web stack
+- `frontend/`: React app
+- `docs/architecture.md`: decisions and proposed corrections to the plan
+
+Never commit call recordings. Audio files are git-ignored.

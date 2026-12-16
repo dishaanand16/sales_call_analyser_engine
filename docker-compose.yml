@@ -1,0 +1,116 @@
+name: sales-intel
+
+# Host ports avoid the defaults (5432, 6379, 9000), which other local projects use.
+# Everything binds to 127.0.0.1 so nothing is reachable from the network.
+
+x-backend: &backend
+  build:
+    context: .
+    dockerfile: backend/Dockerfile
+  image: sales-intel-backend
+  restart: unless-stopped
+  environment: &backend-env
+    POSTGRES_HOST: postgres
+    POSTGRES_PORT: 5432
+    POSTGRES_USER: ${POSTGRES_USER:?run make env}
+    POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:?run make env}
+    POSTGRES_DB: ${POSTGRES_DB:?run make env}
+    REDIS_URL: redis://redis:6379/0
+    S3_ENDPOINT_URL: http://storage:8333
+    S3_ACCESS_KEY: ${S3_ACCESS_KEY:?run make env}
+    S3_SECRET_KEY: ${S3_SECRET_KEY:?run make env}
+    S3_BUCKET: ${S3_BUCKET:?run make env}
+  depends_on:
+    postgres: { condition: service_healthy }
+    redis: { condition: service_healthy }
+    storage: { condition: service_healthy }
+
+services:
+  postgres:
+    image: postgres:16-alpine
+    restart: unless-stopped
+    environment:
+      POSTGRES_USER: ${POSTGRES_USER:?run make env}
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:?run make env}
+      POSTGRES_DB: ${POSTGRES_DB:?run make env}
+    ports: ["127.0.0.1:5442:5432"]
+    volumes: [postgres_data:/var/lib/postgresql/data]
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -h 127.0.0.1 -U $$POSTGRES_USER -d $$POSTGRES_DB"]
+      interval: 5s
+      timeout: 3s
+      retries: 10
+
+  redis:
+    image: redis:7-alpine
+    restart: unless-stopped
+    command: ["redis-server", "--appendonly", "yes"]
+    ports: ["127.0.0.1:6389:6379"]
+    volumes: [redis_data:/data]
+    healthcheck:
+      test: ["CMD", "redis-cli", "ping"]
+      interval: 5s
+      timeout: 3s
+      retries: 10
+
+  # S3-compatible storage. Replaces MinIO, whose public images can no longer be pulled.
+  storage:
+    image: chrislusf/seaweedfs@sha256:f26673b1a6c7545d8b68f70513ebe07b71d2c5d1173357039e5b679bcb5ea168
+    restart: unless-stopped
+    command: ["server", "-dir=/data", "-s3", "-ip.bind=0.0.0.0", "-volume.max=20"]
+    environment:
+      AWS_ACCESS_KEY_ID: ${S3_ACCESS_KEY:?run make env}
+      AWS_SECRET_ACCESS_KEY: ${S3_SECRET_KEY:?run make env}
+    ports: ["127.0.0.1:9100:8333"]
+    volumes: [storage_data:/data]
+    healthcheck:
+      test: ["CMD-SHELL", "wget -q -O /dev/null http://127.0.0.1:8333/healthz"]
+      interval: 5s
+      timeout: 3s
+      retries: 20
+
+  api:
+    <<: *backend
+    command: ["uvicorn", "--factory", "app.main:create_app", "--host", "0.0.0.0", "--port", "8000", "--reload"]
+    ports: ["127.0.0.1:8000:8000"]
+    volumes: ["./backend/app:/srv/backend/app:ro"]
+    healthcheck:
+      test: ["CMD", "python", "-c", "import urllib.request as u; u.urlopen('http://127.0.0.1:8000/health/ready')"]
+      interval: 10s
+      timeout: 10s
+      retries: 6
+      start_period: 10s
+
+  worker:
+    <<: *backend
+    command: ["celery", "-A", "app.workers.celery_app", "worker", "--loglevel=info"]
+    healthcheck:
+      test: ["CMD-SHELL", "celery -A app.workers.celery_app inspect ping -d celery@$$HOSTNAME"]
+      interval: 30s
+      timeout: 15s
+      retries: 3
+      start_period: 20s
+
+  frontend:
+    build: ./frontend
+    restart: unless-stopped
+    environment:
+      API_PROXY_TARGET: http://api:8000
+      # Windows bind mounts don't emit file events
+      VITE_USE_POLLING: "true"
+    ports: ["127.0.0.1:5173:5173"]
+    volumes:
+      - ./frontend/src:/app/src:ro
+      - ./frontend/index.html:/app/index.html:ro
+    depends_on:
+      api: { condition: service_healthy }
+    healthcheck:
+      test: ["CMD", "wget", "-q", "-O", "/dev/null", "http://127.0.0.1:5173/"]
+      interval: 10s
+      timeout: 5s
+      retries: 6
+
+volumes:
+  postgres_data:
+  redis_data:
+  storage_data:

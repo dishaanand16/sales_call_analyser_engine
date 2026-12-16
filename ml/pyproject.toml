@@ -1,0 +1,43 @@
+[project]
+name = "sales-ml"
+version = "0.1.0"
+requires-python = "==3.12.*"
+dependencies = [
+  "numpy>=2",
+  "pydantic>=2.10",
+  "pyyaml>=6",
+  "rapidfuzz>=3.11",
+]
+
+[project.optional-dependencies]
+# Large (torch). Kept optional so the API image and CI stay small.
+models = [
+  "faster-whisper>=1.1",
+  "librosa>=0.10",
+  "praat-parselmouth>=0.4.5",
+  "pyannote.audio>=4",
+  "torch>=2.8",
+  "torchaudio>=2.8",
+  "transformers>=4.48",
+]
+eval = [
+  "jiwer>=3.1",
+  "pyannote.metrics>=3.2",
+]
+
+[build-system]
+requires = ["hatchling"]
+build-backend = "hatchling.build"
+
+[tool.hatch.build.targets.wheel]
+packages = ["sales_ml"]
+
+# CPU wheels: no NVIDIA GPU on the dev machine. A GPU worker will need a CUDA index.
+[tool.uv.sources]
+torch = { index = "pytorch-cpu" }
+torchaudio = { index = "pytorch-cpu" }
+
+[[tool.uv.index]]
+name = "pytorch-cpu"
+url = "https://download.pytorch.org/whl/cpu"
+explicit = true
