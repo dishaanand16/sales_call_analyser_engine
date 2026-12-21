@@ -1,0 +1,27 @@
+name: Bug
+description: Something is broken or gives a wrong result
+labels: [bug]
+body:
+  - type: markdown
+    attributes:
+      value: Never paste real call audio, transcripts or customer details here.
+  - type: textarea
+    id: what
+    attributes:
+      label: What happened
+    validations: { required: true }
+  - type: textarea
+    id: expected
+    attributes:
+      label: What should have happened
+    validations: { required: true }
+  - type: textarea
+    id: steps
+    attributes:
+      label: Steps to reproduce
+  - type: dropdown
+    id: area
+    attributes:
+      label: Area
+      options: [Pipeline (ml), API (backend), Frontend, Docker / CI]
+    validations: { required: true }

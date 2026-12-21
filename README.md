@@ -43,3 +43,9 @@ dependencies or worker code.
 - `docs/architecture.md`: decisions and proposed corrections to the plan
 
 Never commit call recordings. Audio files are git-ignored.
+
+## Workflow
+
+Each day's work goes on its own branch (for example `day-02-model-spike`) and reaches `main`
+through a pull request once CI passes. The plan is tracked as one GitHub issue per day, grouped
+into phase milestones; reference the issue in the pull request (`Closes #3`).
