@@ -1,5 +1,5 @@
 # Development server. The production build (Nginx) is added with deployment.
-FROM node:24-alpine
+FROM node:26-alpine
 WORKDIR /app
 COPY package.json package-lock.json ./
 RUN npm ci
