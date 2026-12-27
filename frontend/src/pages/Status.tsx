@@ -4,9 +4,8 @@ export function Status() {
   const { data, isPending, isError } = useReadiness()
 
   return (
-    <main className="mx-auto max-w-xl px-6 py-16 text-slate-900">
-      <h1 className="text-2xl font-semibold">Sales Intel</h1>
-      <h2 className="mt-8 text-sm font-medium text-slate-600">Service status</h2>
+    <main className="mx-auto max-w-xl px-6 py-10 text-slate-900">
+      <h1 className="text-xl font-semibold">System status</h1>
       {isPending && <p className="mt-3">Checking services…</p>}
       {isError && (
         <p role="alert" className="mt-3 text-red-700">
