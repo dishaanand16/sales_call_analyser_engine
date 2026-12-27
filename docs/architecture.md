@@ -29,11 +29,33 @@ flowchart LR
 | `uv` workspace with one lockfile | The API and worker share exact versions. |
 | oxlint and `ruff format` instead of ESLint and Black | oxlint is the current Vite default; ruff covers formatting. |
 | Non-default host ports | Other local projects already use 5432 and 9000. |
+| No `temperature` setting for Claude | Current Claude models reject it. Strict output schemas and quote grounding keep results consistent instead. |
+| Lead explanation written by code, not an LLM | It is built only from the score breakdown, so it cannot contradict the numbers. |
+| Speech emotion and prosody left out | The playbook excludes emotion from scores in v1; both can be added later as extra features. |
 | `argon2-cffi` instead of passlib | passlib is unmaintained. |
+
+## Day 2 measurements (provisional)
+
+Measured on this laptop (Intel i5-12450H, no NVIDIA GPU) with one synthetic two-channel call
+(102 s, Windows text-to-speech voices). Synthetic speech is far cleaner than phone audio, so
+these say nothing yet about accuracy on real calls; re-run on the first 5 real calls.
+
+| Stage | Result |
+|---|---|
+| Transcription, faster-whisper `small` int8 on CPU | 21 s for 102 s of audio (real-time factor 0.2) |
+| Transcript | Near-verbatim; numbers rewritten as digits ("forty" to "40") |
+| Speaker separation (channel split) | 19 of 19 turns correct |
+| Agent/customer mapping | Correct, confidence 0.99 |
+| Sentiment (RoBERTa, CPU) | About 2 s once the model is downloaded |
+
+Decisions until real calls arrive: `small` on CPU; channel split for stereo; pyannote for
+mono once `HF_TOKEN` is set, otherwise an approximate fallback that is flagged in the report.
+`medium` and `large-v3` are not measured yet.
 
 ## Proposed corrections to the playbook
 
-Not implemented yet. Confirm each one before the day listed.
+Implemented in the pipeline (1-5) and the database (6-9). Each is a one-line change if you
+want the playbook's original behaviour back.
 
 | # | Problem in the playbook | Proposed fix | By |
 |---|---|---|---|

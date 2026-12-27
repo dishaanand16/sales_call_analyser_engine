@@ -29,8 +29,16 @@ change the password of an existing database volume.
 
 `make test`, `make lint`, `make format`, `make logs`, `make ps`, `make down`.
 
-`make install-models` adds the speech libraries (PyTorch, faster-whisper, pyannote).
-Everyday `uv sync` removes them again, so re-run it afterwards if you need them.
+## Analysing a call from the command line
+
+```sh
+make demo-call                       # synthetic two-channel call (Windows only)
+make analyse AUDIO=data/demo/call_fleet.wav
+```
+
+The first run downloads the speech models (about 1 GB). Settings are in `.env`: see
+`ASR_MODEL` and `LLM_PROVIDER`. Without an LLM, lead signals come from keyword rules and
+performance scores are left out.
 
 API and frontend source changes reload automatically. Run `make up` again after changing
 dependencies or worker code.

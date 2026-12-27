@@ -1,0 +1,26 @@
+{
+  "title": "Synthetic demo call: fleet tracking SaaS (not a real customer)",
+  "agent_voice": "David",
+  "customer_voice": "Zira",
+  "lines": [
+    ["agent", "Hi, this is Rahul from TrackWise. Thank you for your time today. Is this still a good moment to talk?"],
+    ["customer", "Yes, I have about fifteen minutes."],
+    ["agent", "Great. You mentioned the Nashik route last time. Did that get sorted?"],
+    ["customer", "Not really. Our biggest problem is fuel going missing on the long routes. We lose money every week."],
+    ["agent", "So the main issue is fuel loss on long routes, right? How many trucks are we talking about?"],
+    ["customer", "Forty trucks. If this cuts the fuel leakage we would want it on all of them."],
+    ["agent", "In short, each truck gets a sensor, and you see fuel levels live on one screen. You get an alert when the level drops suddenly."],
+    ["customer", "How long does installation take per vehicle?"],
+    ["agent", "About two hours per truck, and we can do ten trucks a day at your depot."],
+    ["customer", "We need something live before the April route expansion."],
+    ["agent", "That works. We can finish all forty trucks within three weeks."],
+    ["customer", "Your per vehicle price is higher than what TrackCo quoted us, though."],
+    ["agent", "Our price is fixed, but the quality is much better."],
+    ["customer", "Hmm. We have some budget this quarter, but I would need to justify it to finance."],
+    ["agent", "Understood. Who else is involved in the decision?"],
+    ["customer", "I sign off, but the finance head needs to see the quote."],
+    ["agent", "Will it help if I send an ROI sheet comparing fuel savings with the price?"],
+    ["customer", "Yes. Send me the proposal and let's do the demo on Thursday at four."],
+    ["agent", "Perfect. I will send the proposal today and invite you for Thursday at four. Thank you."]
+  ]
+}

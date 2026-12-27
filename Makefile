@@ -1,15 +1,21 @@
-.PHONY: env install install-models up down logs ps test lint format
+demo-call:       ## Make a synthetic two-channel test call (Windows text-to-speech)
+	uv run --no-sync python infra/scripts/make_demo_call.py infra/demo/call_fleet.json data/demo/call_fleet.wav
+
+analyse:         ## Analyse a call: make analyse AUDIO=path/to/call.wav
+	uv run --no-sync python -m sales_ml.run $(AUDIO) --out data/report.json
+
+test-slow:       ## Also run tests that load the speech models
+	uv run --no-sync pytest -m slow
+
+.PHONY: env install demo-call analyse test-slow up down logs ps test lint format
 
 env:             ## Create .env with random secrets (keeps an existing one)
 	uv run --no-project python infra/scripts/init_env.py
 
-install: env     ## Install everyday dependencies and git hooks
-	uv sync
+install: env     ## Install all dependencies, including speech models' libraries, and git hooks
+	uv sync --all-packages --all-extras
 	npm --prefix frontend ci
 	uv run pre-commit install
-
-install-models:  ## Also install speech models' libraries (large)
-	uv sync --all-packages --all-extras
 
 up: env          ## Build and start every service, wait until healthy
 	docker compose up -d --build --wait
