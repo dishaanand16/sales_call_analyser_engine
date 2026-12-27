@@ -7,7 +7,20 @@ analyse:         ## Analyse a call: make analyse AUDIO=path/to/call.wav
 test-slow:       ## Also run tests that load the speech models
 	uv run --no-sync pytest -m slow
 
-.PHONY: env install demo-call analyse test-slow up down logs ps test lint format
+migrate:         ## Apply database migrations (the api container also does this on start)
+	docker compose exec api alembic upgrade head
+
+seed:            ## Create the first admin from ADMIN_EMAIL / ADMIN_PASSWORD in .env
+	docker compose exec api python -m app.scripts.seed
+
+seed-demo:       ## Admin plus 3 demo salespeople with 60 synthetic analysed calls
+	docker compose exec api python -m app.scripts.seed --demo
+
+openapi:         ## Regenerate the frontend's API types from the backend's schema
+	uv run --no-sync python infra/scripts/export_openapi.py
+	npm --prefix frontend run gen:api
+
+.PHONY: env install demo-call analyse test-slow migrate seed seed-demo openapi up down logs ps test lint format
 
 env:             ## Create .env with random secrets (keeps an existing one)
 	uv run --no-project python infra/scripts/init_env.py

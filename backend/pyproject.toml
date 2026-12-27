@@ -16,8 +16,12 @@ dependencies = [
   "redis>=5",
   "slowapi>=0.1.9",
   "sqlalchemy>=2.0.36",
+  "sales-ml",
   "uvicorn[standard]>=0.34",
 ]
+
+[tool.uv.sources]
+sales-ml = { workspace = true }
 
 [build-system]
 requires = ["hatchling"]

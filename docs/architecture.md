@@ -69,6 +69,32 @@ want the playbook's original behaviour back.
 | 8 | `call_analyses` is keyed by `call_id`, so a re-run overwrites history | Own primary key plus an `is_current` flag | Day 8 |
 | 9 | Missing columns | `users.must_change_password`, `calls.consent_notice_version`, lead source, deal size, industry | Day 8 |
 
+## Backend (days 8-10)
+
+- Sync SQLAlchemy 2.0 with psycopg 3. FastAPI runs sync routes in a thread pool, which is
+  enough for this load and keeps the code the Celery worker shares simple.
+- Passwords: argon2id. Unknown emails are checked against a dummy hash so response times do
+  not reveal which accounts exist. Login is limited to 5 attempts a minute per IP.
+- Tokens: HS256 JWTs, 15-minute access and 7-day refresh, with a `typ` claim so one can't be
+  used as the other. A deactivated user's tokens stop working at the next request.
+- Every error has one shape: `{"error": {"code": "...", "message": "..."}}`.
+- Uploads are checked for real file type (magic bytes), size and duration (ffprobe) before
+  anything is stored. Recording consent is required by the API and by a database CHECK.
+- The worker writes the stage to the call row and one `processing_jobs` row per stage, so the
+  frontend can show progress. User-facing errors name the stage and exception type only.
+- Re-running keeps old analyses and moves `is_current`, so a rubric change can be compared.
+- Admin rankings need at least `MIN_CALLS_FOR_RANKING` (20) analysed calls in the period and
+  ignore low-confidence analyses. Below that a salesperson is listed as "insufficient data".
+
+## Frontend (day 11)
+
+- The access token is held in memory only. The refresh token is in `sessionStorage`, so a
+  reload keeps the session but closing the tab ends it. A 401 triggers one shared refresh,
+  then a retry.
+- Role checks in the UI only shape navigation; the API enforces every permission.
+- API types are generated from the backend's OpenAPI schema (`make openapi`). The generator
+  runs through `npx` with its own TypeScript 5, because it does not yet support TypeScript 7.
+
 ## Open questions
 
 - Are the recordings stereo or mono?

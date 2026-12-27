@@ -26,7 +26,23 @@ class Settings(BaseSettings):
     s3_secret_key: SecretStr
     s3_bucket: str = "call-audio"
 
+    jwt_secret: SecretStr
+    access_token_minutes: int = 15
+    refresh_token_days: int = 7
+    login_rate_limit: str = "5/minute"
+
     cors_origins: list[str] = ["http://localhost:5173"]
+
+    max_upload_mb: int = 100
+    min_call_seconds: float = 30
+    max_call_seconds: float = 90 * 60
+    audio_retention_days: int = 90
+    transcript_retention_days: int = 365
+    consent_notice_version: str = "v1"
+    min_calls_for_ranking: int = 20
+
+    # Per-call scratch files (normalized audio, context.json). WORK_DIR in Docker.
+    work_dir: Path = Path(__file__).resolve().parents[3] / "data" / "work"
 
     @property
     def database_url(self) -> URL:
