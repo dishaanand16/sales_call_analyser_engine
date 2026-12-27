@@ -3,10 +3,13 @@ name = "sales-ml"
 version = "0.1.0"
 requires-python = "==3.12.*"
 dependencies = [
+  "anthropic>=2.25.0",
+  "httpx>=0.29.0",
   "numpy>=2",
   "pydantic>=2.10",
   "pyyaml>=6",
   "rapidfuzz>=3.11",
+  "soundfile>=0.14.0",
 ]
 
 [project.optional-dependencies]
@@ -30,7 +33,7 @@ requires = ["hatchling"]
 build-backend = "hatchling.build"
 
 [tool.hatch.build.targets.wheel]
-packages = ["sales_ml"]
+packages = ["sales_ml", "evaluation"]
 
 # CPU wheels: no NVIDIA GPU on the dev machine. A GPU worker will need a CUDA index.
 [tool.uv.sources]

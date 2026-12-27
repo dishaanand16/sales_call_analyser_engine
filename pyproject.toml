@@ -35,6 +35,7 @@ select = ["E", "F", "I", "UP", "B", "S", "SIM"]
 
 [tool.ruff.lint.per-file-ignores]
 "**/tests/**" = ["S101"]
+"infra/scripts/**" = ["S603", "S607"]
 
 [tool.mypy]
 python_version = "3.12"
@@ -47,9 +48,17 @@ plugins = ["pydantic.mypy"]
 module = ["celery.*"]
 ignore_missing_imports = true
 
+# Heavy, partly untyped speech libraries: imported lazily, not analysed.
+[[tool.mypy.overrides]]
+module = ["torch.*", "torchaudio.*", "transformers.*", "pyannote.*", "librosa.*",
+          "faster_whisper.*", "soundfile.*", "jiwer.*", "parselmouth.*", "ctranslate2.*"]
+ignore_missing_imports = true
+follow_imports = "skip"
+
 [tool.pytest.ini_options]
 testpaths = ["backend/tests", "ml/tests"]
-addopts = "--import-mode=importlib"
+addopts = "--import-mode=importlib -m 'not slow'"
+pythonpath = ["ml"]
 markers = [
   "slow: runs real models (deselect with -m 'not slow')",
 ]

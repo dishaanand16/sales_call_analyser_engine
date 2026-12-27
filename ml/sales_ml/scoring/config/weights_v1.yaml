@@ -1,0 +1,44 @@
+# Lead quality rubric. Points = weight * strength / 2, then scaled so the maximum is 100.
+# The playbook's weights sum to 105; scaling keeps its relative weights (correction 1).
+lead:
+  version: v1.1
+  weights:
+    need_pain_point: 15
+    budget: 15
+    authority: 10
+    timeline: 15
+    buying_questions: 10
+    next_step: 20
+    objections_net: 10
+    engagement: 5
+    sentiment_trend: 5
+  hard_negative_penalty: 5
+  tiers:
+    hot: 70      # and a committed next step
+    warm: 40
+  engagement:
+    talk_share_band: [0.35, 0.65]
+    min_questions: 3
+
+# Performance: each 1-5 score maps to 0-100 as (score - 1) / 4 * 100 (correction 3).
+performance:
+  version: v1.1
+  weights:
+    communication_clarity: 1
+    confidence: 1
+    enthusiasm: 1
+    rapport: 1
+    active_listening: 1
+    customer_engagement: 1
+    professionalism: 1
+    empathy: 1
+    product_knowledge: 1
+    objection_handling: 1
+    persuasiveness: 1
+    conversation_control: 1
+  rollups:
+    communication: [communication_clarity, confidence, product_knowledge]
+    rapport: [rapport, empathy, professionalism]
+    enthusiasm: [enthusiasm]
+    listening: [active_listening, customer_engagement]
+    objection_handling: [objection_handling, persuasiveness]
