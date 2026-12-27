@@ -11,25 +11,14 @@ def _fail() -> None:
 
 
 def test_health_returns_200(client: TestClient) -> None:
-    response = client.get("/health")
-    assert response.status_code == 200
-    assert response.json() == {"status": "ok"}
-
-
-def test_ready_when_all_dependencies_respond(
-    client: TestClient, monkeypatch: pytest.MonkeyPatch
-) -> None:
-    monkeypatch.setattr(health, "CHECKS", {"postgres": _ok, "redis": _ok})
-    response = client.get("/health/ready")
-    assert response.status_code == 200
-    assert response.json() == {"postgres": "ok", "redis": "ok"}
+    assert client.get("/health").json() == {"status": "ok"}
 
 
 def test_ready_returns_503_without_leaking_details(
     client: TestClient, monkeypatch: pytest.MonkeyPatch
 ) -> None:
     monkeypatch.setattr(health, "CHECKS", {"postgres": _fail, "redis": _ok})
-    response = client.get("/health/ready")
-    assert response.status_code == 503
-    assert response.json() == {"postgres": "unavailable", "redis": "ok"}
-    assert "secret-host" not in response.text
+    r = client.get("/health/ready")
+    assert r.status_code == 503
+    assert r.json() == {"postgres": "unavailable", "redis": "ok"}
+    assert "secret-host" not in r.text

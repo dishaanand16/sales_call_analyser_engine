@@ -4,10 +4,6 @@ name: sales-intel
 # Everything binds to 127.0.0.1 so nothing is reachable from the network.
 
 x-backend: &backend
-  build:
-    context: .
-    dockerfile: backend/Dockerfile
-  image: sales-intel-backend
   restart: unless-stopped
   environment: &backend-env
     POSTGRES_HOST: postgres
@@ -20,6 +16,9 @@ x-backend: &backend
     S3_ACCESS_KEY: ${S3_ACCESS_KEY:?run make env}
     S3_SECRET_KEY: ${S3_SECRET_KEY:?run make env}
     S3_BUCKET: ${S3_BUCKET:?run make env}
+    JWT_SECRET: ${JWT_SECRET:?run make env}
+    ADMIN_EMAIL: ${ADMIN_EMAIL:-}
+    ADMIN_PASSWORD: ${ADMIN_PASSWORD:-}
   depends_on:
     postgres: { condition: service_healthy }
     redis: { condition: service_healthy }
@@ -71,9 +70,14 @@ services:
 
   api:
     <<: *backend
-    command: ["uvicorn", "--factory", "app.main:create_app", "--host", "0.0.0.0", "--port", "8000", "--reload"]
+    build: { context: ., dockerfile: backend/Dockerfile, target: api }
+    image: sales-intel-api
+    # Migrations run on every start; they are a no-op when the schema is current.
+    command: ["sh", "-c", "alembic upgrade head && exec uvicorn --factory app.main:create_app --host 0.0.0.0 --port 8000 --reload --reload-dir app"]
     ports: ["127.0.0.1:8000:8000"]
-    volumes: ["./backend/app:/srv/backend/app:ro"]
+    volumes:
+      - ./backend/app:/srv/backend/app:ro
+      - work_data:/data/work
     healthcheck:
       test: ["CMD", "python", "-c", "import urllib.request as u; u.urlopen('http://127.0.0.1:8000/health/ready')"]
       interval: 10s
@@ -83,7 +87,24 @@ services:
 
   worker:
     <<: *backend
-    command: ["celery", "-A", "app.workers.celery_app", "worker", "--loglevel=info"]
+    build: { context: ., dockerfile: backend/Dockerfile, target: worker }
+    image: sales-intel-worker
+    environment:
+      <<: *backend-env
+      HF_TOKEN: ${HF_TOKEN:-}
+      ASR_MODEL: ${ASR_MODEL:-small}
+      ASR_DEVICE: ${ASR_DEVICE:-cpu}
+      ASR_COMPUTE_TYPE: ${ASR_COMPUTE_TYPE:-int8}
+      LLM_PROVIDER: ${LLM_PROVIDER:-none}
+      LLM_MODEL: ${LLM_MODEL:-}
+      ANTHROPIC_API_KEY: ${ANTHROPIC_API_KEY:-}
+      OLLAMA_URL: ${OLLAMA_URL:-http://host.docker.internal:11434}
+    volumes:
+      - ./backend/app:/srv/backend/app:ro
+      - ./ml/sales_ml:/srv/ml/sales_ml:ro
+      - work_data:/data/work
+      # Downloaded speech models are kept between restarts.
+      - model_cache:/data/hf
     healthcheck:
       test: ["CMD-SHELL", "celery -A app.workers.celery_app inspect ping -d celery@$$HOSTNAME"]
       interval: 30s
@@ -114,3 +135,5 @@ volumes:
   postgres_data:
   redis_data:
   storage_data:
+  work_data:
+  model_cache:
