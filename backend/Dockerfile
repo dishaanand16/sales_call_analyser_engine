@@ -1,7 +1,7 @@
 # Two targets from one file:
 #   api     FastAPI, light (no speech models)
 #   worker  Celery worker with faster-whisper, pyannote and transformers (CPU torch)
-FROM python:3.12-slim AS base
+FROM python:3.15-slim AS base
 
 # ffmpeg/ffprobe: the API checks uploads with ffprobe; the worker converts audio with ffmpeg.
 RUN apt-get update \
